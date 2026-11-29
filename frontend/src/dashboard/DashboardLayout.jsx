@@ -24,7 +24,7 @@ const NAV = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid },
   { label: 'Playground', to: '/playground', icon: Terminal },
   { label: 'API keys', to: '/api-keys', icon: KeyRound },
-  { label: 'Docs', to: '/docs', icon: BookOpen },
+  { label: 'Docs', to: '/dashboard/docs', icon: BookOpen },
 ]
 
 const PAGES = {
@@ -98,7 +98,7 @@ export default function DashboardLayout() {
         <nav id="dash-nav" className={`dash-nav ${navOpen ? 'is-open' : ''}`} aria-label="Dashboard">
           {NAV.map((item) => {
             const Icon = item.icon
-            const isActive = item.to === route
+            const isActive = normalize(item.to) === route
             return (
               <Link
                 key={item.to}
