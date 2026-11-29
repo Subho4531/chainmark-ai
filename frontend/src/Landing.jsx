@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from './router'
 import FlowField from './FlowField'
 import HeroSeam from './HeroSeam'
 import ScanFlow from './ScanFlow'
@@ -139,14 +140,14 @@ const RESOURCES = [
   {
     title: 'Docs',
     body: 'Wire the gateway, run the verifier, read the threat model.',
-    href: `${REPO_URL}#readme`,
-    external: true,
+    href: '/docs',
+    external: false,
   },
   {
     title: 'Specifications',
     body: 'Detector, vault and evidence specs, written to be implemented.',
-    href: `${REPO_URL}/tree/main/docs/specs`,
-    external: true,
+    href: '/docs/evidence-merkle',
+    external: false,
   },
   {
     title: 'Testbench',
@@ -376,10 +377,10 @@ export default function Landing() {
             Resources
             <ChevronIcon className="nav-chevron" />
           </a>
-          <a className="nav-docs" href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer">
+          <Link className="nav-docs" to="/docs">
             Docs
             <ArrowUpRight className="nav-arrow" />
-          </a>
+          </Link>
         </nav>
 
         <div className="nav-actions">
@@ -392,8 +393,8 @@ export default function Landing() {
           >
             <GithubMark className="nav-github-icon" />
           </a>
-          <a className="login" href="/dashboard">Log in</a>
-          <a className="signup" href="/dashboard">Sign up</a>
+          <Link className="login" to="/login">Log in</Link>
+          <Link className="signup" to="/signup">Sign up</Link>
           <button
             type="button"
             className="menu-button"
@@ -424,13 +425,13 @@ export default function Landing() {
               <span>Resources</span>
               <span className="mobile-index">04</span>
             </a>
-            <a href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
+            <Link to="/docs" onClick={() => setMenuOpen(false)}>
               <span>Docs</span>
               <ArrowUpRight className="mobile-arrow" />
-            </a>
+            </Link>
             <div className="mobile-menu-foot">
-              <a className="login" href="/dashboard">Log in</a>
-              <a className="signup" href="/dashboard">Sign up</a>
+              <Link className="login" to="/login" onClick={() => setMenuOpen(false)}>Log in</Link>
+              <Link className="signup" to="/signup" onClick={() => setMenuOpen(false)}>Sign up</Link>
             </div>
           </div>
         </div>
@@ -775,21 +776,31 @@ export default function Landing() {
             </div>
 
             <div className="resource-grid" data-reveal>
-              {RESOURCES.map((item) => (
-                <a
-                  className="resource"
-                  key={item.title}
-                  href={item.href}
-                  target={item.external ? '_blank' : undefined}
-                  rel={item.external ? 'noreferrer' : undefined}
-                >
-                  <span className="resource-top">
-                    <span className="resource-title">{item.title}</span>
-                    <ArrowUpRight />
-                  </span>
-                  <p>{item.body}</p>
-                </a>
-              ))}
+              {RESOURCES.map((item) =>
+                item.external ? (
+                  <a
+                    className="resource"
+                    key={item.title}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span className="resource-top">
+                      <span className="resource-title">{item.title}</span>
+                      <ArrowUpRight />
+                    </span>
+                    <p>{item.body}</p>
+                  </a>
+                ) : (
+                  <Link className="resource" key={item.title} to={item.href}>
+                    <span className="resource-top">
+                      <span className="resource-title">{item.title}</span>
+                      <ArrowUpRight />
+                    </span>
+                    <p>{item.body}</p>
+                  </Link>
+                ),
+              )}
             </div>
           </div>
         </section>
@@ -848,9 +859,9 @@ export default function Landing() {
 
           <nav className="foot-col" aria-label="Resources">
             <h4>Resources</h4>
-            <a href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer">Docs</a>
-            <a href={`${REPO_URL}/tree/main/docs/specs`} target="_blank" rel="noreferrer">Specifications</a>
-            <a href="/testbench">Testbench</a>
+            <Link to="/docs">Docs</Link>
+            <Link to="/docs/evidence-merkle">Specifications</Link>
+            <Link to="/testbench">Testbench</Link>
             <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
           </nav>
 
