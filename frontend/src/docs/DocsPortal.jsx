@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { Link } from '../router'
 import { useAuth } from '../auth/AuthContext'
-import { markSrc, markSrcSet } from '../logo'
+import BrandMark from '../components/BrandMark'
 import { DOCS_PAGES, DOCS_TREE, ORDERED_DOCS } from './docsData'
 import './docs.css'
 
@@ -266,15 +266,7 @@ export default function DocsPortal({
               {sidebarOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
             <Link className="cm-docs-brand" to="/" aria-label="Chainmark AI home">
-              <img
-                src={markSrc(26)}
-                srcSet={markSrcSet(26)}
-                sizes="26px"
-                alt=""
-                width="26"
-                height="26"
-                decoding="async"
-              />
+              <BrandMark size={26} />
               <span className="cm-docs-brand-word">
                 CHAINMARK
                 <em>DOCS</em>

@@ -3,7 +3,7 @@ import { Link } from './router'
 import FlowField from './FlowField'
 import HeroSeam from './HeroSeam'
 import ScanFlow from './ScanFlow'
-import { markSrc, markSrcSet } from './logo'
+import BrandMark from './components/BrandMark'
 import './landing.css'
 
 const REPO_URL = 'https://github.com/Subho4531/chainmark-ai'
@@ -261,6 +261,8 @@ export default function Landing() {
   const [chatCopied, setChatCopied] = useState(false)
   const [audience, setAudience] = useState('human')
   const [wordIndex, setWordIndex] = useState(0)
+  const [charCount, setCharCount] = useState(BRACKET_WORDS[0].length)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const copyTimer = useRef(0)
   const chatTimer = useRef(0)
@@ -312,14 +314,37 @@ export default function Landing() {
     return () => observer.disconnect()
   }, [])
 
-  // The bracketed word cycles; static (first word) when motion is reduced.
+  // The bracketed word cycles with a typewriter effect; static (first word) when motion is reduced.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => {
-      setWordIndex((index) => (index + 1) % BRACKET_WORDS.length)
-    }, 3600)
-    return () => window.clearInterval(id)
-  }, [])
+    const targetWord = BRACKET_WORDS[wordIndex]
+    let delay = 75
+
+    if (!isDeleting && charCount < targetWord.length) {
+      delay = 75
+    } else if (!isDeleting && charCount === targetWord.length) {
+      delay = 1900
+    } else if (isDeleting && charCount > 0) {
+      delay = 42
+    } else {
+      delay = 180
+    }
+
+    const id = window.setTimeout(() => {
+      if (!isDeleting && charCount < targetWord.length) {
+        setCharCount((count) => count + 1)
+      } else if (!isDeleting && charCount === targetWord.length) {
+        setIsDeleting(true)
+      } else if (isDeleting && charCount > 0) {
+        setCharCount((count) => count - 1)
+      } else {
+        setIsDeleting(false)
+        setWordIndex((index) => (index + 1) % BRACKET_WORDS.length)
+      }
+    }, delay)
+
+    return () => window.clearTimeout(id)
+  }, [wordIndex, charCount, isDeleting])
 
   const copyPrompt = useCallback(async () => {
     await writeClipboard(SETUP_PROMPT)
@@ -352,16 +377,7 @@ export default function Landing() {
       <header className={`landing-header ${menuOpen ? 'menu-open' : ''}`}>
         <a className="brand" href="#top" aria-label="Chainmark AI home">
           <span className="brand-badge">
-            <img
-              className="brand-mark"
-              src={markSrc(32)}
-              srcSet={markSrcSet(27, 32)}
-              sizes="(max-width: 900px) 27px, 32px"
-              alt=""
-              width="32"
-              height="32"
-              decoding="async"
-            />
+            <BrandMark className="brand-mark" size={32} />
           </span>
           <span className="brand-word">
             <span className="brand-name">CHAINMARK</span>
@@ -444,15 +460,12 @@ export default function Landing() {
               <p className="eyebrow">Security infrastructure · agent egress</p>
               <h1 id="hero-title" className="hero-title" aria-label="Security infrastructure for AI agents">
                 <span className="line line-one" aria-hidden="true">
-                  <span className="swap" key={BRACKET_WORDS[wordIndex]}>
+                  <span className="swap">
                     <span className="bracket bracket-open" />
                     <span className="slot">
-                      {BRACKET_WORDS.map((word) => (
-                        <span className="slot-word" key={word}>
-                          {word}
-                        </span>
-                      ))}
-                      <span className="slot-live accent">{BRACKET_WORDS[wordIndex]}</span>
+                      <span className="slot-live accent">
+                        {BRACKET_WORDS[wordIndex].slice(0, charCount)}
+                      </span>
                     </span>
                     <span className="bracket bracket-close" />
                   </span>
@@ -834,16 +847,7 @@ export default function Landing() {
         <div className="shell foot-inner">
           <div className="foot-brand">
             <a className="brand" href="#top" aria-label="Chainmark AI home">
-              <img
-                className="brand-mark"
-                src={markSrc(30)}
-                srcSet={markSrcSet(28, 30)}
-                sizes="(max-width: 900px) 28px, 30px"
-                alt=""
-                width="30"
-                height="30"
-                loading="lazy"
-              />
+              <BrandMark className="brand-mark" size={30} />
               <span className="brand-word">CHAINMARK AI</span>
             </a>
             <p>Security infrastructure for autonomous AI agents.</p>

@@ -1,4 +1,4 @@
-import { markSrc, markSrcSet } from './logo'
+import BrandMark from './components/BrandMark'
 
 const STAGES = [
   { n: '01', title: 'Prompt', note: 'agent egress' },
@@ -47,15 +47,7 @@ export default function ScanFlow() {
         <div className="scan-hub">
           <span className="scan-hub-label">outbound</span>
           <div className="scan-hub-node">
-            <img
-              src={markSrc(38)}
-              srcSet={markSrcSet(24, 38)}
-              sizes="(max-width: 900px) 24px, 38px"
-              alt=""
-              width="38"
-              height="38"
-              decoding="async"
-            />
+            <BrandMark size={38} />
           </div>
           <span className="scan-hub-word">CHAINMARK</span>
           <span className="scan-hub-sub">detect → tokenize → seal</span>

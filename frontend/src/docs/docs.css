@@ -1,6 +1,6 @@
 /* ==========================================================================
    Chainmark AI — Tree-Structured Documentation Portal
-   Follows dark terminal / mono-brutalist system (#000 / #f2efe9 / #ff571a).
+   Follows dark terminal / mono-brutalist system (#000 / #f2efe9 / #a855f7).
    Scoped cleanly under .cm-docs to work identically standalone, embedded on
    homepage (#docs), and inside the console shell.
    ========================================================================== */
@@ -15,7 +15,7 @@
   --d-soft: #dedad3;
   --d-muted: #9a958c;
   --d-dim: #6c675f;
-  --d-orange: #ff571a;
+  --d-orange: #a855f7;
   --d-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --d-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --d-pixel: 'DotGothic16', 'JetBrains Mono', ui-monospace, monospace;
@@ -96,7 +96,7 @@
 
 .cm-docs-brand-word em {
   padding: 1px 5px;
-  border: 1px solid rgba(255, 87, 26, 0.45);
+  border: 1px solid rgba(168, 85, 247, 0.45);
   border-radius: 2px;
   font-family: var(--d-mono);
   font-style: normal;
@@ -129,13 +129,13 @@
   border: 1px solid var(--d-orange);
   border-radius: 2px;
   background: var(--d-orange);
-  color: #000000;
+  color: #ffffff;
   font-weight: 600;
   font-size: 12.5px;
 }
 
 .cm-docs-top-cta:hover {
-  background: #ff7a45;
+  background: #c084fc;
 }
 
 /* Embedded homepage bar ---------------------------------------------------- */
@@ -413,7 +413,7 @@
 }
 
 .cm-tree-leaf-btn.is-active {
-  background: rgba(255, 87, 26, 0.09);
+  background: rgba(168, 85, 247, 0.09);
   border-left-color: var(--d-orange);
   color: var(--d-text);
   font-weight: 500;
@@ -445,7 +445,7 @@
 }
 
 .cm-tree-leaf-btn.is-active .cm-tree-badge {
-  border-color: rgba(255, 87, 26, 0.45);
+  border-color: rgba(168, 85, 247, 0.45);
   color: var(--d-orange);
 }
 
@@ -482,7 +482,7 @@
 
 .cm-doc-badge {
   padding: 2px 6px;
-  border: 1px solid rgba(255, 87, 26, 0.45);
+  border: 1px solid rgba(168, 85, 247, 0.45);
   border-radius: 2px;
   color: var(--d-orange);
   font-size: 9.5px;
@@ -742,7 +742,7 @@
   border: 1px solid var(--d-line);
   border-left: 2px solid var(--d-orange);
   border-radius: 2px;
-  background: rgba(255, 87, 26, 0.04);
+  background: rgba(168, 85, 247, 0.04);
 }
 
 .cm-doc-callout.is-note {
