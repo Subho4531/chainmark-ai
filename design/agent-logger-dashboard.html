@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chainmark AI — Agent Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --panel: #060606;
+    --panel-2: #0a0a0a;
+    --line: #1d1d1d;
+    --line-2: #262626;
+    --line-3: #333333;
+    --text: #f2efe9;
+    --soft: #dedad3;
+    --muted: #9a958c;
+    --dim: #6c675f;
+    --faint: #57534c;
+    --orange: #a855f7;
+    --orange-hot: #c084fc;
+    --orange-deep: #7c3aed;
+    --ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    --pixel: 'DotGothic16', 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--ui);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+  .mono { font-family: var(--mono); }
+
+  /* ---------- top bar (condensed stand-in for .dash-top) ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 22px;
+    height: 60px; padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(0,0,0,.82);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+  .brand { display: inline-flex; align-items: center; gap: 9px; }
+  .brand-mark {
+    width: 24px; height: 24px; display: grid; place-items: center;
+    border: 1px solid rgba(168,85,247,.45); border-radius: 2px;
+    font-family: var(--pixel); font-size: 11px; color: var(--orange);
+  }
+  .brand-word { font-family: var(--pixel); font-size: 13px; letter-spacing: .1em; }
+  .brand-word em {
+    font-style: normal; font-family: var(--mono); font-size: 8px;
+    letter-spacing: .16em; color: var(--orange);
+    border: 1px solid rgba(168,85,247,.42); border-radius: 2px; padding: 1px 4px;
+  }
+  .nav { display: flex; gap: 2px; height: 100%; }
+  .nav a {
+    display: inline-flex; align-items: center; height: 100%;
+    padding: 0 13px; font-size: 13.5px; color: #a8a39a;
+    border-bottom: 2px solid transparent;
+  }
+  .nav a:hover { color: var(--text); }
+  .nav a.is-active { color: var(--text); border-bottom-color: var(--orange); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .chain-chip {
+    display: inline-flex; align-items: center; gap: 7px; height: 30px;
+    padding: 0 10px; border: 1px solid rgba(168,85,247,.22); border-radius: 2px;
+    background: rgba(168,85,247,.04);
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em;
+    text-transform: uppercase; color: #b6b1a8; white-space: nowrap;
+  }
+  .chain-chip b { color: var(--orange); font-weight: 500; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 34px; padding: 0 13px; border: 1px solid transparent; border-radius: 2px;
+    font-size: 13px; white-space: nowrap;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--orange-hot); }
+  .btn-ghost { border-color: var(--line-2); background: #070707; color: #d9d4cc; }
+  .btn-ghost:hover { border-color: var(--line-3); background: #0c0c0c; }
+
+  /* ---------- page ---------- */
+  .main { max-width: 1360px; margin: 0 auto; padding: 30px 30px 64px; }
+  .foot {
+    display: flex; justify-content: space-between; gap: 14px;
+    max-width: 1360px; margin: 0 auto; padding: 16px 30px 22px;
+    border-top: 1px solid #141414;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .04em; color: var(--faint);
+  }
+
+  .page-head {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    align-items: end; gap: 24px; margin-bottom: 24px;
+  }
+  .eyebrow {
+    display: flex; align-items: center; gap: 9px; margin: 0 0 12px;
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--orange);
+  }
+  .eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--orange); opacity: .6; }
+  .title { margin: 0; font-family: var(--pixel); font-weight: 400; font-size: clamp(27px,2.6vw,38px); line-height: 1.1; }
+  .lede { max-width: 68ch; margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .head-actions { display: flex; align-items: center; gap: 10px; }
+
+  .session-pick {
+    display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px;
+    border: 1px solid var(--line); border-radius: 2px; background: #050505;
+    font-family: var(--mono); font-size: 11px; color: var(--soft); white-space: nowrap;
+  }
+  .session-pick .lbl { color: var(--dim); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; }
+  .session-pick select {
+    background: none; border: 0; color: var(--orange); font-family: var(--mono);
+    font-size: 11px; outline: none; cursor: pointer;
+  }
+
+  /* ---------- stat strip ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+  .stat {
+    display: flex; flex-direction: column; padding: 15px 16px 14px;
+    border: 1px solid var(--line); border-radius: 3px; background: var(--panel);
+  }
+  .stat-label {
+    margin: 0; font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--dim);
+  }
+  .stat-value {
+    margin: 10px 0 4px; font-family: var(--pixel); font-size: 28px; line-height: 1;
+    color: var(--text); letter-spacing: .01em;
+  }
+  .stat-value.is-accent { color: var(--orange); }
+  .stat-value.is-digest { font-family: var(--mono); font-size: 17px; letter-spacing: .02em; padding-top: 6px; }
+  .stat-foot {
+    display: flex; justify-content: space-between; gap: 6px; margin: auto 0 0;
+    font-family: var(--mono); font-size: 9.5px; color: var(--faint);
+  }
+
+  /* ---------- panels ---------- */
+  .panel { border: 1px solid var(--line); border-radius: 3px; background: var(--panel); min-width: 0; }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid #171717;
+  }
+  .panel-head h2 { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--soft); }
+  .panel-meta { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+  .panel-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; border-top: 1px solid #171717;
+  }
+
+  /* ---------- chain rail ---------- */
+  .rail-panel { margin-bottom: 12px; }
+  .rail { display: block; width: 100%; height: 128px; padding: 10px 8px 4px; }
+  .rail-caption {
+    padding: 0 16px 12px; font-family: var(--mono); font-size: 9.5px;
+    letter-spacing: .1em; color: var(--faint); text-transform: uppercase;
+  }
+
+  /* ---------- main grid ---------- */
+  .grid { display: grid; grid-template-columns: minmax(0,1.62fr) minmax(0,1fr); gap: 12px; align-items: start; }
+
+  /* ---------- event table ---------- */
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    padding: 9px 16px; border-bottom: 1px solid #171717; text-align: left;
+    font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--dim); white-space: nowrap;
+  }
+  td { padding: 10px 16px; border-bottom: 1px solid #131313; color: #c1bcb3; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { cursor: pointer; transition: background-color .16s ease; }
+  tbody tr:hover { background: #0a0a0a; }
+  tbody tr.is-selected { background: rgba(168,85,247,.05); box-shadow: inset 2px 0 0 var(--orange); }
+  tbody tr.is-blocked td:first-child { box-shadow: inset 2px 0 0 rgba(168,85,247,.55); }
+
+  .seq { font-family: var(--mono); font-size: 11.5px; color: var(--orange); }
+  .t-time { font-family: var(--mono); font-size: 11px; color: #8b867e; }
+  .t-type { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; color: var(--soft); }
+  .t-digest { font-family: var(--mono); font-size: 10.5px; color: #8b867e; }
+  .t-digest .arrow { color: var(--faint); padding: 0 4px; }
+  .t-node { font-family: var(--mono); font-size: 10.5px; color: #6c675f; }
+
+  .chip {
+    display: inline-flex; align-items: center; padding: 2px 6px;
+    border: 1px solid #2a2a2a; border-radius: 1px;
+    font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em;
+    text-transform: uppercase; color: #8b867e; white-space: nowrap;
+  }
+  .chip.is-tokenize { border-color: rgba(168,85,247,.32); color: var(--orange); }
+  .chip.is-block { border-color: rgba(168,85,247,.55); color: var(--orange-hot); }
+  .chip.is-seal { border-color: rgba(168,85,247,.22); color: #b6b1a8; }
+  .chip.is-allow { color: #6c675f; }
+
+  .entities { font-family: var(--mono); font-size: 10px; color: #8b867e; letter-spacing: .03em; }
+  .entities.is-none { color: #4c4842; }
+
+  /* ---------- inspector ---------- */
+  .inspector { position: sticky; top: 84px; }
+  .kv { display: grid; gap: 0; margin: 0; padding: 6px 0; }
+  .kv-row {
+    display: grid; grid-template-columns: 96px minmax(0,1fr); gap: 12px;
+    padding: 7px 16px; align-items: baseline;
+    border-bottom: 1px solid #101010;
+  }
+  .kv-row:last-child { border-bottom: 0; }
+  .kv-key {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .12em;
+    text-transform: uppercase; color: #6c675f;
+  }
+  .kv-val { font-family: var(--mono); font-size: 11px; color: var(--soft); overflow-wrap: anywhere; }
+  .kv-val.is-orange { color: var(--orange); }
+  .kv-val.is-dim { color: #8b867e; }
+
+  .node-check {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; border-top: 1px solid #171717;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+    text-transform: uppercase; color: #8b867e;
+  }
+  .node-check .ok { color: var(--orange-hot); }
+
+  /* ---------- verify transcript ---------- */
+  .verify { margin-top: 12px; }
+  .term {
+    margin: 0; padding: 14px 16px 16px;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.9;
+    color: #b6b1a8; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .term .prompt { color: var(--faint); }
+  .term .dim { color: #6c675f; }
+  .term .hot { color: var(--orange-hot); }
+  .term .seq-no { color: var(--orange); }
+
+  .empty-note {
+    padding: 26px 16px; font-size: 12.5px; color: var(--dim);
+    font-family: var(--mono); font-size: 11px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: 1fr; }
+    .inspector { position: static; }
+    .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (max-width: 760px) {
+    .main { padding: 22px 16px 48px; }
+    .page-head { grid-template-columns: 1fr; align-items: start; }
+    .head-actions { flex-wrap: wrap; }
+    .rail text { font-size: 8px; }
+    table, thead, tbody, tr, td, th { display: block; }
+    thead { display: none; }
+    tbody tr { padding: 10px 16px; border-bottom: 1px solid #131313; }
+    tbody tr td { border: 0; padding: 3px 0; white-space: normal; }
+    tbody tr td::before {
+      content: attr(data-label); display: inline-block; width: 86px;
+      font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em;
+      text-transform: uppercase; color: #4c4842;
+    }
+    tbody tr.is-selected { box-shadow: none; border-left: 2px solid var(--orange); }
+  }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .stat-value { font-size: 24px; }
+    .brand-word em, .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#">
+    <span class="brand-mark">C</span>
+    <span class="brand-word">CHAINMARK<em>AI</em></span>
+  </a>
+  <nav class="nav" aria-label="Dashboard">
+    <a href="#">Dashboard</a>
+    <a href="#">Playground</a>
+    <a href="#">API keys</a>
+    <a href="#">Docs</a>
+    <a href="#" class="is-active">Agents</a>
+  </nav>
+  <div class="top-right">
+    <span class="chain-chip"><span>cloud</span> <b>1,284 events</b></span>
+    <button class="btn btn-primary">+ New session</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Page head -->
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">evidence plane · session sess_9f2c71ae</p>
+      <h1 class="title">Agent log</h1>
+      <p class="lede">Every agent action sealed into the session's Merkle chain. Digests only — raw payloads never leave the vault.</p>
+    </div>
+    <div class="head-actions">
+      <label class="session-pick">
+        <span class="lbl">session</span>
+        <select aria-label="Select session">
+          <option>sess_9f2c71ae · claims-triage</option>
+          <option>sess_41ab08d2 · support-copilot</option>
+          <option>sess_77e0c4f9 · invoice-audit</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost">Verify chain</button>
+      <button class="btn btn-primary">Export pack</button>
+    </div>
+  </div>
+
+  <!-- Stat strip -->
+  <section class="stats" aria-label="Chain summary">
+    <div class="stat">
+      <p class="stat-label">chain height</p>
+      <p class="stat-value">42</p>
+      <div class="stat-foot"><span>seq 0 → 41</span><span>monotonic</span></div>
+    </div>
+    <div class="stat">
+      <p class="stat-label">entities masked</p>
+      <p class="stat-value is-accent">17</p>
+      <div class="stat-foot"><span>6 types</span><span>vault scoped</span></div>
+    </div>
+    <div class="stat">
+      <p class="stat-label">policy blocks</p>
+      <p class="stat-value">1</p>
+      <div class="stat-foot"><span>BLOCKED_UNREDACTABLE</span><span>seq 23</span></div>
+    </div>
+    <div class="stat">
+      <p class="stat-label">merkle root</p>
+      <p class="stat-value is-digest">9f3a…c1d0</p>
+      <div class="stat-foot"><span>sha-256</span><button class="mono" style="color:var(--orange);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;background:none;border:0;cursor:pointer">copy</button></div>
+    </div>
+  </section>
+
+  <!-- Chain rail -->
+  <section class="panel rail-panel" aria-label="Chain rail">
+    <div class="panel-head">
+      <h2>Chain rail</h2>
+      <span class="panel-meta">sha-256 · prev-linked · signed at seal</span>
+    </div>
+    <svg class="rail" viewBox="0 0 1200 108" role="img" aria-label="Evidence chain nodes sequence 0 to 41">
+      <!-- rail -->
+      <line x1="20" y1="62" x2="1180" y2="62" stroke="#1d1d1d" stroke-width="1"/>
+      <!-- links -->
+      <g stroke="#262626" stroke-width="1">
+        <line x1="20" y1="62" x2="49" y2="62"/><line x1="49" y1="62" x2="78" y2="62"/>
+        <line x1="78" y1="62" x2="107" y2="62"/><line x1="107" y1="62" x2="136" y2="62"/>
+        <line x1="136" y1="62" x2="165" y2="62"/><line x1="165" y1="62" x2="194" y2="62"/>
+        <line x1="194" y1="62" x2="223" y2="62"/><line x1="223" y1="62" x2="252" y2="62"/>
+        <line x1="252" y1="62" x2="281" y2="62"/><line x1="281" y1="62" x2="310" y2="62"/>
+        <line x1="310" y1="62" x2="339" y2="62"/><line x1="339" y1="62" x2="368" y2="62"/>
+        <line x1="368" y1="62" x2="397" y2="62"/><line x1="397" y1="62" x2="426" y2="62"/>
+        <line x1="426" y1="62" x2="455" y2="62"/><line x1="455" y1="62" x2="484" y2="62"/>
+        <line x1="484" y1="62" x2="513" y2="62"/><line x1="513" y1="62" x2="542" y2="62"/>
+        <line x1="542" y1="62" x2="571" y2="62"/><line x1="571" y1="62" x2="600" y2="62"/>
+        <line x1="600" y1="62" x2="629" y2="62"/><line x1="629" y1="62" x2="658" y2="62"/>
+        <line x1="658" y1="62" x2="687" y2="62"/><line x1="687" y1="62" x2="716" y2="62"/>
+        <line x1="716" y1="62" x2="745" y2="62"/><line x1="745" y1="62" x2="774" y2="62"/>
+        <line x1="774" y1="62" x2="803" y2="62"/><line x1="803" y1="62" x2="832" y2="62"/>
+        <line x1="832" y1="62" x2="861" y2="62"/><line x1="861" y1="62" x2="890" y2="62"/>
+        <line x1="890" y1="62" x2="919" y2="62"/><line x1="919" y1="62" x2="948" y2="62"/>
+        <line x1="948" y1="62" x2="977" y2="62"/><line x1="977" y1="62" x2="1006" y2="62"/>
+        <line x1="1006" y1="62" x2="1035" y2="62"/><line x1="1035" y1="62" x2="1064" y2="62"/>
+        <line x1="1064" y1="62" x2="1093" y2="62"/><line x1="1093" y1="62" x2="1122" y2="62"/>
+        <line x1="1122" y1="62" x2="1151" y2="62"/><line x1="1151" y1="62" x2="1180" y2="62"/>
+      </g>
+      <!-- nodes: seq labels every 5, ticks all -->
+      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#6c675f" text-anchor="middle">
+        <text x="20" y="40">0</text><text x="168" y="40">5</text>
+        <text x="316" y="40">10</text><text x="464" y="40">15</text>
+        <text x="612" y="40">20</text><text x="760" y="40">25</text>
+        <text x="908" y="40">30</text><text x="1056" y="40">35</text>
+        <text x="1180" y="40" fill="#a855f7">41</text>
+      </g>
+      <g fill="#333333">
+        <rect x="18" y="58" width="4" height="8"/><rect x="47" y="58" width="4" height="8"/>
+        <rect x="76" y="58" width="4" height="8"/><rect x="105" y="58" width="4" height="8"/>
+        <rect x="134" y="58" width="4" height="8"/><rect x="163" y="58" width="4" height="8"/>
+        <rect x="192" y="58" width="4" height="8"/><rect x="221" y="58" width="4" height="8"/>
+        <rect x="250" y="58" width="4" height="8"/><rect x="279" y="58" width="4" height="8"/>
+        <rect x="308" y="58" width="4" height="8"/><rect x="337" y="58" width="4" height="8"/>
+        <rect x="366" y="58" width="4" height="8"/><rect x="395" y="58" width="4" height="8"/>
+        <rect x="424" y="58" width="4" height="8"/><rect x="453" y="58" width="4" height="8"/>
+        <rect x="482" y="58" width="4" height="8"/><rect x="511" y="58" width="4" height="8"/>
+        <rect x="540" y="58" width="4" height="8"/><rect x="569" y="58" width="4" height="8"/>
+        <rect x="598" y="58" width="4" height="8"/><rect x="627" y="58" width="4" height="8"/>
+        <rect x="656" y="58" width="4" height="8"/><rect x="685" y="58" width="4" height="8"/>
+        <rect x="714" y="58" width="4" height="8"/><rect x="743" y="58" width="4" height="8"/>
+        <rect x="772" y="58" width="4" height="8"/><rect x="801" y="58" width="4" height="8"/>
+        <rect x="830" y="58" width="4" height="8"/><rect x="859" y="58" width="4" height="8"/>
+        <rect x="888" y="58" width="4" height="8"/><rect x="917" y="58" width="4" height="8"/>
+        <rect x="946" y="58" width="4" height="8"/><rect x="975" y="58" width="4" height="8"/>
+        <rect x="1004" y="58" width="4" height="8"/><rect x="1033" y="58" width="4" height="8"/>
+        <rect x="1062" y="58" width="4" height="8"/><rect x="1091" y="58" width="4" height="8"/>
+        <rect x="1120" y="58" width="4" height="8"/><rect x="1149" y="58" width="4" height="8"/>
+        <rect x="1178" y="58" width="4" height="8"/>
+      </g>
+      <!-- blocked node at seq 23 and head at 41 highlighted -->
+      <rect x="640" y="52" width="12" height="20" fill="rgba(168,85,247,.14)" stroke="rgba(168,85,247,.55)"/>
+      <rect x="1176" y="52" width="12" height="20" fill="rgba(168,85,247,.18)" stroke="#a855f7"/>
+      <text x="646" y="46" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#c084fc" text-anchor="middle">23 blocked</text>
+      <text x="1182" y="46" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#a855f7" text-anchor="middle">head</text>
+    </svg>
+    <div class="rail-caption">seq 0 → 41 · sha-256 chained · 1 policy block at seq 23 · head sealed 14:02:11 UTC</div>
+  </section>
+
+  <!-- Table + inspector -->
+  <div class="grid">
+    <section class="panel" aria-label="Evidence events">
+      <div class="panel-head">
+        <h2>Events</h2>
+        <span class="panel-meta">42 nodes · newest last</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>seq</th><th>time</th><th>event</th><th>action</th><th>entities</th><th>input → output</th><th>node</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr data-seq="0">
+              <td class="seq" data-label="seq">00</td>
+              <td class="t-time" data-label="time">13:58:02</td>
+              <td class="t-type" data-label="event">AGENT_SESSION_OPEN</td>
+              <td data-label="action"><span class="chip is-allow">allow</span></td>
+              <td class="entities is-none" data-label="entities">—</td>
+              <td class="t-digest" data-label="io"><span>—</span><span class="arrow">→</span><span>—</span></td>
+              <td class="t-node" data-label="node">4a02…9be7</td>
+            </tr>
+            <tr data-seq="1">
+              <td class="seq" data-label="seq">01</td>
+              <td class="t-time" data-label="time">13:58:04</td>
+              <td class="t-type" data-label="event">POLICY_DECISION</td>
+              <td data-label="action"><span class="chip is-allow">allow</span></td>
+              <td class="entities" data-label="entities">session scope</td>
+              <td class="t-digest" data-label="io"><span>—</span><span class="arrow">→</span><span>—</span></td>
+              <td class="t-node" data-label="node">91cd…3f08</td>
+            </tr>
+            <tr data-seq="7" class="is-selected">
+              <td class="seq" data-label="seq">07</td>
+              <td class="t-time" data-label="time">13:59:41</td>
+              <td class="t-type" data-label="event">TOOL_CALL_EGRESS</td>
+              <td data-label="action"><span class="chip is-tokenize">tokenize</span></td>
+              <td class="entities" data-label="entities">PAN, EMAIL</td>
+              <td class="t-digest" data-label="io"><span>3b1e…77aa</span><span class="arrow">→</span><span>e91f…02cd</span></td>
+              <td class="t-node" data-label="node">e91f…02cd</td>
+            </tr>
+            <tr data-seq="14">
+              <td class="seq" data-label="seq">14</td>
+              <td class="t-time" data-label="time">14:00:18</td>
+              <td class="t-type" data-label="event">LLM_PROMPT_EGRESS</td>
+              <td data-label="action"><span class="chip is-tokenize">tokenize</span></td>
+              <td class="entities" data-label="entities">IBAN, MRN</td>
+              <td class="t-digest" data-label="io"><span>c4d2…19ef</span><span class="arrow">→</span><span>5b07…a8f1</span></td>
+              <td class="t-node" data-label="node">5b07…a8f1</td>
+            </tr>
+            <tr data-seq="23" class="is-blocked">
+              <td class="seq" data-label="seq">23</td>
+              <td class="t-time" data-label="time">14:01:03</td>
+              <td class="t-type" data-label="event">TOOL_CALL_EGRESS</td>
+              <td data-label="action"><span class="chip is-block">blocked</span></td>
+              <td class="entities" data-label="entities">SSN</td>
+              <td class="t-digest" data-label="io"><span>8f1a…d4c9</span><span class="arrow">→</span><span>—</span></td>
+              <td class="t-node" data-label="node">02be…66aa</td>
+            </tr>
+            <tr data-seq="30">
+              <td class="seq" data-label="seq">30</td>
+              <td class="t-time" data-label="time">14:01:47</td>
+              <td class="t-type" data-label="event">TOOL_RESULT_INGRESS</td>
+              <td data-label="action"><span class="chip is-allow">detokenize</span></td>
+              <td class="entities is-none" data-label="entities">—</td>
+              <td class="t-digest" data-label="io"><span>aa10…3e5b</span><span class="arrow">→</span><span>f077…91cd</span></td>
+              <td class="t-node" data-label="node">f077…91cd</td>
+            </tr>
+            <tr data-seq="41">
+              <td class="seq" data-label="seq">41</td>
+              <td class="t-time" data-label="time">14:02:11</td>
+              <td class="t-type" data-label="event">CHAIN_SEAL</td>
+              <td data-label="action"><span class="chip is-seal">seal</span></td>
+              <td class="entities is-none" data-label="entities">—</td>
+              <td class="t-digest" data-label="io"><span>—</span><span class="arrow">→</span><span>9f3a…c1d0</span></td>
+              <td class="t-node" data-label="node">9f3a…c1d0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-foot">
+        <span class="panel-meta">showing 7 of 42 nodes · filtered: all types</span>
+        <button class="mono" style="font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);background:none;border:0;cursor:pointer">load earlier</button>
+      </div>
+    </section>
+
+    <!-- Inspector -->
+    <aside class="panel inspector" aria-label="Node inspector">
+      <div class="panel-head">
+        <h2>Node 07</h2>
+        <span class="panel-meta">selected</span>
+      </div>
+      <dl class="kv">
+        <div class="kv-row"><dt class="kv-key">seq</dt><dd class="kv-val is-orange">07</dd></div>
+        <div class="kv-row"><dt class="kv-key">session</dt><dd class="kv-val is-dim">sess_9f2c71ae…</dd></div>
+        <div class="kv-row"><dt class="kv-key">event_type</dt><dd class="kv-val">TOOL_CALL_EGRESS</dd></div>
+        <div class="kv-row"><dt class="kv-key">policy_action</dt><dd class="kv-val">TOKENIZE_AND_FORWARD</dd></div>
+        <div class="kv-row"><dt class="kv-key">entities</dt><dd class="kv-val">PAN, EMAIL</dd></div>
+        <div class="kv-row"><dt class="kv-key">tokens</dt><dd class="kv-val">cm_pan_9f2c…, cm_mail_41ab…</dd></div>
+        <div class="kv-row"><dt class="kv-key">timestamp</dt><dd class="kv-val is-dim">2026-11-28T13:59:41.208Z</dd></div>
+        <div class="kv-row"><dt class="kv-key">input_digest</dt><dd class="kv-val">3b1e…77aa…c902</dd></div>
+        <div class="kv-row"><dt class="kv-key">sanitized</dt><dd class="kv-val">e91f…02cd…5a10</dd></div>
+        <div class="kv-row"><dt class="kv-key">prev_hash</dt><dd class="kv-val is-dim">5c02…d8f4…11ab</dd></div>
+        <div class="kv-row"><dt class="kv-key">node_hash</dt><dd class="kv-val">e91f…02cd…5a10</dd></div>
+      </dl>
+      <div class="node-check">
+        <span>node hash recompute</span>
+        <span class="ok">OK · matches</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Verify transcript -->
+  <section class="panel verify" aria-label="Chain verification">
+    <div class="panel-head">
+      <h2>chainmark-verify</h2>
+      <span class="panel-meta">offline · local · last run 14:02:14 UTC</span>
+    </div>
+    <pre class="term" role="log" aria-live="polite"><span class="prompt">$</span> chainmark-verify events.jsonl manifest.json
+<span class="dim">loading pack … 42 events · merkle root 9f3a…c1d0</span>
+sequence <span class="seq-no">0..41</span> continuous ............ <span class="hot">OK</span>
+prev_hash links intact .................... <span class="hot">42/42</span>
+node hashes recomputed .................... <span class="hot">42/42</span>
+merkle root matches manifest .............. <span class="hot">9f3a…c1d0</span>
+signature ECDSA P-256 / SHA-256 ........... <span class="hot">VALID</span>
+result <span class="hot">VERIFIED</span> · exit 0</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>© 2026 Chainmark AI</span>
+  <span>Evidence you can verify offline</span>
+</footer>
+
+<script>
+  // Row selection → inspector highlight (static mock: visual only)
+  const rows = document.querySelectorAll('#rows tr');
+  rows.forEach((row) => {
+    row.addEventListener('click', () => {
+      rows.forEach((r) => r.classList.remove('is-selected'));
+      row.classList.add('is-selected');
+    });
+  });
+</script>
+
+</body>
+</html>
