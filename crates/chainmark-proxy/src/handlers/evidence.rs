@@ -25,6 +25,12 @@ pub async fn handle_health(State(state): State<AppState>) -> impl IntoResponse {
         "vault_active": true,
         "fail_closed": state.config.fail_closed,
         "postgres": db_status,
+        "provider": {
+            "name": state.config.provider_name,
+            "model": state.config.provider_model_name,
+            "base_url": state.config.provider_base_url,
+            "api_key_configured": state.config.primary_provider_key().is_some()
+        },
         "signing_pubkey": state.signer.get_public_key_pem()
     }))
 }
