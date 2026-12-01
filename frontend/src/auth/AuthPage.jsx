@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from '../router'
 import { navigate } from '../routerState'
-import { markSrc, markSrcSet } from '../logo'
+import BrandMark from '../components/BrandMark'
 import { useAuth } from './AuthContext'
 import './auth.css'
 
@@ -38,15 +38,7 @@ export default function AuthPage({ mode = 'login', redirectTo = '/dashboard' }) 
     <div className="auth-shell">
       <header className="auth-header">
         <Link className="auth-brand" to="/" aria-label="Chainmark AI home">
-          <img
-            src={markSrc(26)}
-            srcSet={markSrcSet(26)}
-            sizes="26px"
-            alt=""
-            width="26"
-            height="26"
-            decoding="async"
-          />
+          <BrandMark size={26} />
           <span className="auth-brand-word">
             CHAINMARK
             <em>AI</em>

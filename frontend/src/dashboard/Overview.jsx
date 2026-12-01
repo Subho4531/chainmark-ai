@@ -51,7 +51,7 @@ function Spark({ points, accent }) {
       <polyline
         points={d}
         fill="none"
-        stroke={accent ? '#ff571a' : '#5a564f'}
+        stroke={accent ? '#a855f7' : '#5a564f'}
         strokeWidth="1.4"
         vectorEffect="non-scaling-stroke"
       />
@@ -247,8 +247,8 @@ export default function Overview() {
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="ov-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ff571a" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#ff571a" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {[0, 25, 50, 75, 100].map((y) => (
@@ -264,7 +264,7 @@ export default function Overview() {
                 />
               ))}
               <path d={area} fill="url(#ov-area)" />
-              <path d={line} fill="none" stroke="#ff571a" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+              <path d={line} fill="none" stroke="#a855f7" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
             </svg>
           </div>
           <div className="ov-axis">

@@ -1,4 +1,6 @@
-const ORANGE = '#ff571a'
+import BrandMark from './components/BrandMark'
+
+const ACCENT = '#a855f7'
 
 const NODES = [
   { id: 'llm', x: 46, y: 230, r: 28, label: 'LLM', icon: 'globe' },
@@ -207,13 +209,13 @@ export default function FlowField() {
           <stop offset="100%" stopColor="#060606" />
         </radialGradient>
         <radialGradient id="flow-cm-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={ORANGE} stopOpacity="0.3" />
-          <stop offset="45%" stopColor={ORANGE} stopOpacity="0.1" />
-          <stop offset="100%" stopColor={ORANGE} stopOpacity="0" />
+          <stop offset="0%" stopColor={ACCENT} stopOpacity="0.3" />
+          <stop offset="45%" stopColor={ACCENT} stopOpacity="0.1" />
+          <stop offset="100%" stopColor={ACCENT} stopOpacity="0" />
         </radialGradient>
         <linearGradient id="flow-edge-warm" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor={ORANGE} stopOpacity="0.6" />
-          <stop offset="38%" stopColor={ORANGE} stopOpacity="0" />
+          <stop offset="0%" stopColor={ACCENT} stopOpacity="0.6" />
+          <stop offset="38%" stopColor={ACCENT} stopOpacity="0" />
         </linearGradient>
       </defs>
 
@@ -259,15 +261,12 @@ export default function FlowField() {
             <circle className="flow-node-ring" r={node.r} fill="url(#flow-node-fill)" />
             <circle className="flow-node-inner" r={node.r - 7} />
             {node.brand ? (
-              // SVG <image> has no srcset/sizes support, so ship a raster large enough that
-              // viewBox scale x device-pixel-ratio (up to ~3x) never upscales the ~50u mark.
-              <image
+              <BrandMark
+                asGroup
                 className="flow-brand-mark"
-                href="/logo/mark-192.png"
+                size={node.r * 1.24}
                 x={-node.r * 0.62}
                 y={-node.r * 0.62}
-                width={node.r * 1.24}
-                height={node.r * 1.24}
               />
             ) : (
               <g

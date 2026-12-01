@@ -13,7 +13,7 @@ import {
 import { Link } from '../router'
 import { usePath, navigate } from '../routerState'
 import { useAuth } from '../auth/AuthContext'
-import { markSrc, markSrcSet } from '../logo'
+import BrandMark from '../components/BrandMark'
 import Overview from './Overview'
 import Playground from './Playground'
 import ApiKeys from './ApiKeys'
@@ -79,16 +79,7 @@ export default function DashboardLayout() {
     <div className="dash">
       <header className="dash-top">
         <Link className="dash-brand" to="/dashboard" aria-label="Chainmark AI dashboard">
-          <img
-            className="dash-brand-mark"
-            src={markSrc(26)}
-            srcSet={markSrcSet(26)}
-            sizes="26px"
-            alt=""
-            width="26"
-            height="26"
-            decoding="async"
-          />
+          <BrandMark className="dash-brand-mark" size={26} />
           <span className="dash-brand-word">
             CHAINMARK
             <em>AI</em>
