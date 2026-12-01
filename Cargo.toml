@@ -23,7 +23,7 @@ chainmark-buffer = { path = "crates/chainmark-buffer" }
 chainmark-evidence = { path = "crates/chainmark-evidence" }
 
 tokio = { version = "1.40", features = ["full"] }
-axum = { version = "0.7", features = ["macros"] }
+axum = { version = "0.8", features = ["macros"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.5", features = ["cors", "trace"] }
 http-body-util = "0.1"
