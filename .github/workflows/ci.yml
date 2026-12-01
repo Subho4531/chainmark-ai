@@ -19,11 +19,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  CI_POSTGRES_PASSWORD: chainmark_ci_test_password
-  CI_MASTER_KEY: 50cb277ad2cb09f8a68a764f7032ae18d426c50f39277c963659d6b7f2bd17d8
-  CI_AUTH_SECRET: chainmark-ci-test-only-auth-secret-do-not-use-in-production-0001
-
 jobs:
   frontend:
     name: Frontend (Lint & Build)
@@ -65,9 +60,9 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
-      DATABASE_URL: postgresql://postgres:${{ env.CI_POSTGRES_PASSWORD }}@127.0.0.1:5432/chainmark
-      AUTH_SECRET: ${{ env.CI_AUTH_SECRET }}
-      CHAINMARK_MASTER_KEY: ${{ env.CI_MASTER_KEY }}
+      DATABASE_URL: postgresql://postgres:chainmark_ci_test_password@127.0.0.1:5432/chainmark
+      AUTH_SECRET: chainmark-ci-test-only-auth-secret-do-not-use-in-production-0001
+      CHAINMARK_MASTER_KEY: 50cb277ad2cb09f8a68a764f7032ae18d426c50f39277c963659d6b7f2bd17d8
       DEPLOYMENT_MODE: cloud
     steps:
       - name: Checkout repository
@@ -103,8 +98,8 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
-      DATABASE_URL: postgresql://postgres:${{ env.CI_POSTGRES_PASSWORD }}@127.0.0.1:5432/chainmark
-      CHAINMARK_MASTER_KEY: ${{ env.CI_MASTER_KEY }}
+      DATABASE_URL: postgresql://postgres:chainmark_ci_test_password@127.0.0.1:5432/chainmark
+      CHAINMARK_MASTER_KEY: 50cb277ad2cb09f8a68a764f7032ae18d426c50f39277c963659d6b7f2bd17d8
       CARGO_TERM_COLOR: always
     steps:
       - name: Checkout repository
