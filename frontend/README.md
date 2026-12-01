@@ -1,16 +1,25 @@
-# React + Vite
+# Chainmark AI Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite console, public landing page, documentation portal, and interactive detector testbench.
 
-Currently, two official plugins are available:
+## Routes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Path | Component | Access | Purpose |
+| --- | --- | --- | --- |
+| `/` | `Landing.jsx` | Public | Architecture overview, `HeroSeam` 2.5D pipeline & evidence chain visual |
+| `/docs`, `/docs/*` | `DocsPortal.jsx` | Public | Tree-structured gateway, vault, and verifier documentation |
+| `/testbench` | `Testbench.jsx` | Public | Live `/cloak` & `/uncloak` playground against running proxy |
+| `/login`, `/signup` | `AuthPage.jsx` | Public | Cloud workspace session sign-in / sign-up |
+| `/dashboard`, `/playground`, `/api-keys` | `DashboardLayout.jsx` | Authenticated | Workspace overview, telemetry analytics, and `cm_live_` key management |
 
-## React Compiler
+## Development Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd frontend
+bun install
+bun run dev       # Vite dev server on http://localhost:5173
+bun run lint      # oxlint static analysis
+bun run build     # Production bundle in frontend/dist/
+```
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Vite dev server proxies `/api`, `/cloak`, `/uncloak`, `/health`, and `/v1` requests according to `frontend/vite.config.js`.

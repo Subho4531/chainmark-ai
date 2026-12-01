@@ -1,6 +1,7 @@
 # Spec 2: API Route Registry, Data Contracts, and Cloaking Specifications
 
-> **Document Version**: 2.0  
+> **Document Version**: 2.0 (Python FastAPI reference specification)  
+> **Note**: For the active Rust Axum gateway (`crates/chainmark-proxy`) and Cloud API (`api/`), see [docs/ARCHITECTURE.md](../ARCHITECTURE.md) and [README.md](../../README.md).
 > **Target**: Chainmark AI Gateway (`chainmark.interceptor.proxy`)
 
 ---
