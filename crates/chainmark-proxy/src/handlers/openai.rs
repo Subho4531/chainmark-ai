@@ -124,12 +124,135 @@ pub async fn handle_chat_completions(
         )
         .await;
 
-    // 5. Forward request to upstream
-    let upstream_url = format!("{}/chat/completions", state.config.upstream_openai_url.trim_end_matches('/'));
+    // 5. Forward sanitized request to upstream (supporting .env PROVIDER_* config & Gemini Interactions)
+    let requested_model = body
+        .get("model")
+        .and_then(|m| m.as_str())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+
+    let effective_model = requested_model
+        .or_else(|| state.config.provider_model_name.clone())
+        .unwrap_or_else(|| "gpt-4o-mini".to_string());
+
+    if body.get("model").and_then(|m| m.as_str()).map(|s| s.trim().is_empty()).unwrap_or(true) {
+        body["model"] = Value::String(effective_model.clone());
+    }
+
+    let base_url = state
+        .config
+        .provider_base_url
+        .as_deref()
+        .unwrap_or(&state.config.upstream_openai_url)
+        .trim_end_matches('/');
+
+    if base_url.ends_with("/interactions") {
+        let prompt_input = body
+            .get("messages")
+            .and_then(|m| m.as_array())
+            .map(|msgs| {
+                if msgs.len() == 1 {
+                    msgs[0]
+                        .get("content")
+                        .and_then(|c| c.as_str())
+                        .unwrap_or("")
+                        .to_string()
+                } else {
+                    msgs.iter()
+                        .filter_map(|msg| {
+                            let role = msg.get("role").and_then(|r| r.as_str()).unwrap_or("user");
+                            let text = msg.get("content").and_then(|c| c.as_str())?;
+                            Some(format!("{}: {}", role, text))
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n\n")
+                }
+            })
+            .unwrap_or_default();
+
+        let api_key = headers
+            .get("x-goog-api-key")
+            .and_then(|v| v.to_str().ok())
+            .map(|s| s.trim().to_string())
+            .or_else(|| {
+                headers
+                    .get(header::AUTHORIZATION)
+                    .and_then(|v| v.to_str().ok())
+                    .map(|s| s.trim().trim_start_matches("Bearer ").trim().to_string())
+                    .filter(|s| !s.is_empty())
+            })
+            .or_else(|| state.config.primary_provider_key().map(|s| s.to_string()));
+
+        let interaction_payload = json!({
+            "model": effective_model,
+            "input": prompt_input
+        });
+
+        let mut req = state.http_client.post(base_url).json(&interaction_payload);
+        if let Some(key) = api_key {
+            req = req.header("x-goog-api-key", key);
+        }
+
+        let upstream_resp = req.send().await.map_err(|e| {
+            (
+                StatusCode::BAD_GATEWAY,
+                Json(json!({"error": format!("Upstream Gemini Interactions failure: {}", e)})),
+            )
+        })?;
+
+        let status = upstream_resp.status();
+        let resp_text = upstream_resp.text().await.map_err(|e| {
+            (
+                StatusCode::BAD_GATEWAY,
+                Json(json!({"error": format!("Failed reading Gemini Interactions response: {}", e)})),
+            )
+        })?;
+
+        let resp_json: Value = serde_json::from_str(&resp_text).unwrap_or_else(|_| json!({ "raw": resp_text }));
+        if !status.is_success() {
+            return Ok((status, Json(resp_json)).into_response());
+        }
+
+        let raw_output_text = extract_interactions_text(&resp_json);
+        let detokenized_text = state.vault.detokenize_text(&raw_output_text, &session_id);
+
+        let wrapped = json!({
+            "id": resp_json.get("id").and_then(|v| v.as_str()).unwrap_or("interaction-resp"),
+            "object": "chat.completion",
+            "model": resp_json.get("model").and_then(|v| v.as_str()).unwrap_or(&effective_model),
+            "choices": [{
+                "index": 0,
+                "message": {
+                    "role": "assistant",
+                    "content": detokenized_text
+                },
+                "finish_reason": "stop"
+            }],
+            "provider": state.config.provider_name.as_deref().unwrap_or("gemini")
+        });
+
+        state
+            .record_event(
+                &session_id,
+                "LLM_COMPLETION_INGRESS",
+                &resp_text,
+                &serde_json::to_string(&wrapped).unwrap_or_default(),
+                vec![],
+                vec![],
+                "DETOKENIZE_FOR_CLIENT",
+            )
+            .await;
+
+        return Ok((StatusCode::OK, Json(wrapped)).into_response());
+    }
+
+    let upstream_url = format!("{}/chat/completions", base_url);
     let mut req = state.http_client.post(&upstream_url).json(&body);
 
     if let Some(auth) = headers.get(header::AUTHORIZATION) {
         req = req.header(header::AUTHORIZATION, auth);
+    } else if let Some(key) = state.config.primary_provider_key() {
+        req = req.bearer_auth(key);
     }
 
     let upstream_resp = req.send().await.map_err(|e| {
@@ -225,4 +348,34 @@ pub async fn handle_chat_completions(
     response.headers_mut().insert(header::CACHE_CONTROL, "no-cache".parse().unwrap());
 
     Ok(response)
+}
+
+fn extract_interactions_text(resp: &Value) -> String {
+    if let Some(steps) = resp.get("steps").and_then(|s| s.as_array()) {
+        for step in steps.iter().rev() {
+            if step.get("type").and_then(|t| t.as_str()) == Some("model_output") {
+                if let Some(parts) = step.get("content").and_then(|c| c.as_array()) {
+                    let joined = parts
+                        .iter()
+                        .filter_map(|p| p.get("text").and_then(|t| t.as_str()))
+                        .collect::<Vec<_>>()
+                        .join("");
+                    if !joined.is_empty() {
+                        return joined;
+                    }
+                }
+            }
+        }
+    }
+    if let Some(outputs) = resp.get("outputs").and_then(|o| o.as_array()) {
+        let joined = outputs
+            .iter()
+            .filter_map(|o| o.get("text").and_then(|t| t.as_str()))
+            .collect::<Vec<_>>()
+            .join("");
+        if !joined.is_empty() {
+            return joined;
+        }
+    }
+    String::new()
 }
