@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability
+    url: https://github.com/Subho4531/chainmark-ai/security/advisories/new
+    about: Please report vault, signature, authentication, or plaintext leakage vulnerabilities privately.
+  - name: Architecture & Specification Discussions
+    url: https://github.com/Subho4531/chainmark-ai/discussions
+    about: Ask design questions or propose architectural changes.
