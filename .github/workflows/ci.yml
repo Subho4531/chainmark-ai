@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - main
+      - testing
+  pull_request:
+    branches:
+      - master
+      - main
+      - testing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI_POSTGRES_PASSWORD: chainmark_ci_test_password
+  CI_MASTER_KEY: 50cb277ad2cb09f8a68a764f7032ae18d426c50f39277c963659d6b7f2bd17d8
+  CI_AUTH_SECRET: chainmark-ci-test-only-auth-secret-do-not-use-in-production-0001
+
+jobs:
+  frontend:
+    name: Frontend (Lint & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Lint with oxlint
+        run: bun run lint
+
+      - name: Build production bundle
+        run: bun run build
+
+  cloud-api:
+    name: Cloud API (Drizzle + Hono Tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: chainmark_ci_test_password
+          POSTGRES_DB: chainmark
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d chainmark"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgresql://postgres:${{ env.CI_POSTGRES_PASSWORD }}@127.0.0.1:5432/chainmark
+      AUTH_SECRET: ${{ env.CI_AUTH_SECRET }}
+      CHAINMARK_MASTER_KEY: ${{ env.CI_MASTER_KEY }}
+      DEPLOYMENT_MODE: cloud
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Push database schema
+        run: bun run db:push
+
+      - name: Run Cloud API test suite
+        run: bun run test:cloud
+
+  rust-proxy:
+    name: Rust Proxy (Clippy & Workspace Tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: chainmark_ci_test_password
+          POSTGRES_DB: chainmark
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d chainmark"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgresql://postgres:${{ env.CI_POSTGRES_PASSWORD }}@127.0.0.1:5432/chainmark
+      CHAINMARK_MASTER_KEY: ${{ env.CI_MASTER_KEY }}
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun for Drizzle schema migration
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo registry and build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Push database schema
+        run: bun install --frozen-lockfile && bun run db:push
+
+      - name: Run cargo clippy
+        run: cargo clippy --workspace --all-targets
+
+      - name: Run cargo workspace tests
+        run: cargo test --workspace
+
+  python-core:
+    name: Python Core & Verifier (Pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv & Python 3.11
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Run pytest suite
+        run: uv run pytest -v
+
+  compose-lint:
+    name: Docker Compose Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose configuration
+        run: docker compose --env-file .env.docker.example config --quiet
